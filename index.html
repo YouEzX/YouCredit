@@ -13,6 +13,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="You Credit" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <script>try { document.documentElement.dataset.theme = localStorage.getItem('youcredit_theme') || 'oscuro'; } catch (e) {}</script>
   <title>Registro de Préstamos | You Credit</title>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
@@ -56,6 +57,14 @@
 
     :focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
 
+    /* ─── PANTALLA DE CARGA */
+    #splash { position: fixed; inset: 0; z-index: 9999; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; background: var(--bg); transition: opacity .45s ease, visibility .45s; }
+    #splash.hide { opacity: 0; visibility: hidden; }
+    #splash img { width: 112px; height: 112px; border-radius: 26px; box-shadow: 0 12px 40px rgba(250,204,21,.28); animation: splashIn .6s cubic-bezier(.2,.8,.2,1) both; }
+    .splash-name { font-size: 1.7rem; font-weight: 800; letter-spacing: .3px; animation: splashIn .6s .15s cubic-bezier(.2,.8,.2,1) both; }
+    @keyframes splashIn { from { opacity: 0; transform: translateY(10px) scale(.92); } to { opacity: 1; transform: none; } }
+    @media (prefers-reduced-motion: reduce) { #splash img, .splash-name { animation: none; } }
+
     /* ─── LAYOUT */
     .container {
       max-width: 1000px; margin: 0 auto;
@@ -79,6 +88,9 @@
     }
     .brand-name { font-size: 1.2rem; font-weight: 800; line-height: 1.2; }
     .brand-sub { font-size: .78rem; color: var(--text-3); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .alert-banner { display: none; align-items: center; gap: 10px; padding: 12px 14px; margin-bottom: 16px; border-radius: var(--radius); border: 1px solid rgba(244,63,94,.4); background: var(--danger-bg); font-size: .85rem; font-weight: 600; }
+    .alert-banner.warn { border-color: rgba(245,158,11,.45); background: var(--warning-bg); }
+    .alert-banner span { flex: 1; min-width: 0; }
     .header-actions { display: flex; gap: 8px; align-items: center; flex-shrink: 0; }
 
     /* ─── BUTTONS */
@@ -200,6 +212,12 @@
     .item-due.late { color: var(--danger); font-weight: 700; }
     .item-due.soon { color: var(--warning); font-weight: 700; }
     .item-date { font-size: .7rem; color: var(--text-3); margin-top: 1px; }
+
+    .edit-btn { min-height: 30px; padding: 6px 12px; font-size: .74rem; margin-top: 8px; }
+    .detail-head { display: none; align-items: center; gap: 14px; margin-bottom: 16px; }
+    .detail-head .avatar { width: 72px; height: 72px; border-radius: 18px; font-size: 1.2rem; }
+    .mode-detail #whatsappBtn { order: 1; } .mode-detail #callBtn { order: 2; }
+    .mode-detail #editBtn { order: 3; } .mode-detail #deleteBtn { order: 4; } .mode-detail #cancelBtn { order: 5; }
 
     /* ─── BADGES */
     .badge {
@@ -355,9 +373,67 @@
       .install-actions { width: 100%; justify-content: flex-end; }
       .install-actions .btn { flex: 1; }
     }
+
+    html[data-theme="claro"] { color-scheme: light; --bg: #f3f5f9; --surface: #ffffff; --surface-2: #f7f9fc; --surface-3: #eef2f8; --border: rgba(15,23,42,.09); --border-hover: rgba(15,23,42,.22); --text: #0f1b2d; --text-2: #4b5d75; --text-3: #5f7088; --primary: #0e9f6e; --primary-2: #0b8559; --primary-glow: rgba(14,159,110,.22); --accent: #2563eb; --success: #0e9f6e; --success-bg: rgba(14,159,110,.12); --warning: #b45309; --warning-bg: rgba(245,158,11,.16); --danger: #dc2626; --danger-bg: rgba(220,38,38,.09); --radius: 16px; --radius-lg: 22px; --shadow: 0 8px 28px rgba(15,23,42,.12); }
+    html[data-theme="claro"] body { background-image: none; }
+    html[data-theme="claro"] .card, html[data-theme="claro"] .stat-card, html[data-theme="claro"] .loan-item { box-shadow: 0 1px 3px rgba(15,23,42,.07); }
+    html[data-theme="claro"] .progress-bar { background: rgba(15,23,42,.09); }
+    html[data-theme="claro"] .btn-primary { box-shadow: 0 4px 14px var(--primary-glow); }
+
+    html[data-theme="fintech"] { --bg: #12082a; --surface: #1b1040; --surface-2: #221552; --surface-3: #2b1b66; --border: rgba(190,170,255,.13); --border-hover: rgba(190,170,255,.3); --text: #f3eeff; --text-2: #b9acdf; --text-3: #9d8ecb; --primary: #a15cff; --primary-2: #8a3ff0; --primary-glow: rgba(161,92,255,.3); --accent: #ff6bd6; --radius: 18px; --radius-lg: 26px; }
+    html[data-theme="fintech"] body { background-image: radial-gradient(ellipse at 50% -10%, rgba(161,92,255,.38), transparent 60%); }
+    html[data-theme="fintech"] .stats-bar { grid-template-columns: repeat(3, 1fr); }
+    html[data-theme="fintech"] .stat-card:nth-child(3) { grid-column: 1 / -1; order: -1; padding: 24px 18px; text-align: center; border: 0; background: linear-gradient(135deg, #8a3ff0, #ff6bd6); }
+    html[data-theme="fintech"] .stat-card:nth-child(3) .stat-label { color: rgba(255,255,255,.85); }
+    html[data-theme="fintech"] .stat-card:nth-child(3) .stat-value { color: #fff; font-size: 2rem; }
+    html[data-theme="fintech"] .avatar { border-radius: 50%; }
+    html[data-theme="fintech"] .loan-item { border-radius: 20px; padding: 14px 16px; }
+    @media (max-width: 520px) { html[data-theme="fintech"] .stats-bar { grid-template-columns: 1fr 1fr; } html[data-theme="fintech"] .stat-card:nth-child(4) { grid-column: 1 / -1; } }
+
+    html[data-theme="compacto"] { --bg: #0f172a; --surface: #111c33; --surface-2: #111c33; --surface-3: #18254a; --border: rgba(148,163,184,.15); --border-hover: rgba(148,163,184,.32); --text: #e2e8f0; --text-2: #9aa9bf; --text-3: #7f8ea6; --primary: #38bdf8; --primary-2: #0ea5e9; --primary-glow: rgba(56,189,248,.2); --accent: #34d399; --radius: 8px; --radius-lg: 12px; }
+    html[data-theme="compacto"] body { background-image: none; }
+    html[data-theme="compacto"] .btn-primary { color: #04121f; box-shadow: none; }
+    html[data-theme="compacto"] .stats-bar { gap: 0; border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; background: var(--surface); }
+    html[data-theme="compacto"] .stat-card { border: 0; border-radius: 0; border-right: 1px solid var(--border); padding: 10px 14px; background: transparent; }
+    html[data-theme="compacto"] .stat-card:last-child { border-right: 0; }
+    html[data-theme="compacto"] .loan-item { border: 0; border-bottom: 1px solid var(--border); border-radius: 0; background: transparent; padding: 8px 6px; }
+    html[data-theme="compacto"] .loan-item:hover { background: var(--surface-3); }
+    html[data-theme="compacto"] .avatar { width: 34px; height: 34px; border-radius: 50%; font-size: .75rem; }
+    html[data-theme="compacto"] .progress-bar { display: none; }
+    @media (max-width: 640px) { html[data-theme="compacto"] .stat-card:nth-child(2n) { border-right: 0; } html[data-theme="compacto"] .stat-card:nth-child(-n+2) { border-bottom: 1px solid var(--border); } }
+
+    .btn-ghost.btn-on { color: var(--primary); border-color: var(--primary); }
+    #notifPrompt { display: none; position: fixed; z-index: 700; left: 50%; transform: translateX(-50%); bottom: calc(16px + env(safe-area-inset-bottom)); width: min(440px, calc(100vw - 32px)); align-items: center; gap: 12px; flex-wrap: wrap; padding: 14px; background: var(--surface); border: 1px solid var(--border-hover); border-radius: var(--radius); box-shadow: var(--shadow); }
+    #notifPrompt .np-icon { width: 38px; height: 38px; border-radius: 12px; display: flex; align-items: center; justify-content: center; color: var(--primary); background: var(--primary-glow); flex-shrink: 0; }
+    #notifPrompt .np-text { flex: 1; min-width: 0; font-size: .82rem; color: var(--text-2); }
+    #notifPrompt .np-text b { display: block; color: var(--text); font-size: .9rem; margin-bottom: 2px; }
+    #notifPrompt .np-actions { display: flex; gap: 8px; width: 100%; }
+    #notifPrompt .np-actions .btn { flex: 1; }
+    @media (max-width: 640px) { #notifPrompt { bottom: calc(86px + env(safe-area-inset-bottom)); } }
+    #tutorial { display: none; position: fixed; inset: 0; z-index: 900; align-items: center; justify-content: center; padding: 16px; background: rgba(0,0,0,.6); }
+    .tu-card { width: min(420px, 100%); padding: 26px 22px 18px; text-align: center; background: var(--surface); border: 1px solid var(--border-hover); border-radius: var(--radius-lg); box-shadow: var(--shadow); }
+    .tu-icon { width: 58px; height: 58px; margin: 0 auto 14px; border-radius: 18px; display: flex; align-items: center; justify-content: center; color: var(--primary); background: var(--primary-glow); }
+    .tu-icon svg { width: 28px; height: 28px; }
+    .tu-title { font-size: 1.1rem; font-weight: 800; margin-bottom: 8px; }
+    .tu-text { font-size: .88rem; line-height: 1.55; color: var(--text-2); min-height: 4.6em; }
+    .tu-dots { display: flex; justify-content: center; gap: 6px; margin: 16px 0 4px; min-height: 8px; }
+    .tu-dots i { width: 7px; height: 7px; border-radius: 50%; background: var(--border-hover); }
+    .tu-dots i.on { background: var(--primary); width: 18px; border-radius: 4px; }
+    .tu-actions { display: flex; gap: 8px; margin-top: 14px; }
+    .tu-actions .btn { flex: 1; }
+    #tuSkip { margin-top: 12px; }
+    #themeMenu { display: none; position: fixed; z-index: 800; top: calc(76px + env(safe-area-inset-top)); right: max(16px, env(safe-area-inset-right)); width: min(310px, calc(100vw - 32px)); padding: 8px; background: var(--surface); border: 1px solid var(--border-hover); border-radius: var(--radius); box-shadow: var(--shadow); }
+    #themeMenu button { display: flex; align-items: center; gap: 12px; width: 100%; padding: 10px; border: 1px solid transparent; border-radius: 10px; background: none; color: var(--text); font-family: inherit; text-align: left; cursor: pointer; }
+    #themeMenu button:hover { background: var(--surface-3); }
+    #themeMenu button.on { border-color: var(--primary); }
+    #themeMenu i { width: 34px; height: 34px; border-radius: 10px; flex-shrink: 0; border: 1px solid var(--border-hover); }
+    #themeMenu b { display: block; font-size: .88rem; }
+    #themeMenu small { display: block; font-size: .74rem; color: var(--text-3); margin-top: 2px; }
   </style>
 </head>
 <body>
+<div id="splash" aria-hidden="true"><img src="icons/icon-192.png" alt=""><div class="splash-name">YouCredit</div></div>
+<script>setTimeout(function () { var s = document.getElementById('splash'); if (s) { s.classList.add('hide'); setTimeout(function () { s.remove(); }, 500); } }, 1300);</script>
 <div class="container">
 
   <div class="install" id="installBanner" role="region" aria-label="Instalar aplicación">
@@ -386,6 +462,8 @@
         <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
         Nuevo préstamo
       </button>
+      <button class="btn btn-ghost btn-icon" id="themeBtn" title="Cambiar diseño" aria-label="Cambiar diseño"><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><circle cx="13.5" cy="6.5" r=".5"/><circle cx="17.5" cy="10.5" r=".5"/><circle cx="8.5" cy="7.5" r=".5"/><circle cx="6.5" cy="12.5" r=".5"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/></svg></button>
+      <button class="btn btn-ghost btn-icon" id="bellBtn" title="Activar avisos" aria-label="Avisos de vencimiento"><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M8.7 3A6 6 0 0 1 18 8a21.3 21.3 0 0 0 .6 5"/><path d="M17 17H3s3-2 3-9a4.67 4.67 0 0 1 .3-1.7"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/><path d="m2 2 20 20"/></svg></button>
       <button class="btn btn-ghost btn-icon" id="exportBtn" title="Descargar respaldo" aria-label="Descargar respaldo">
         <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
       </button>
@@ -403,6 +481,12 @@
     <div class="stat-card"><div class="stat-label">Total prestado</div><div class="stat-value" id="statLent">DOP 0</div></div>
     <div class="stat-card"><div class="stat-label">Saldo pendiente</div><div class="stat-value c-warning" id="statBalance">DOP 0</div></div>
     <div class="stat-card"><div class="stat-label">Cobrado</div><div class="stat-value c-success" id="statCollected">DOP 0</div></div>
+  </div>
+
+  <div class="alert-banner" id="alertBanner" role="alert">
+    <span id="alertText"></span>
+    <button class="btn btn-ghost" id="alertView">Ver</button>
+    <button class="btn btn-ghost btn-icon" id="alertClose" aria-label="Cerrar aviso">×</button>
   </div>
 
   <div class="agenda" id="agenda" aria-label="Agenda de cobros"></div>
@@ -436,6 +520,7 @@
   <footer>
     <div id="backupInfo"></div>
     <div><button class="install-link" id="installFooter" style="display:none">Instalar la app</button></div>
+    <div><button class="install-link" id="helpFooter">Ver tutorial</button></div>
     <div>Fase ALPHA 1.2 · Derechos reservados en YouDevX</div>
   </footer>
 </div>
@@ -451,6 +536,11 @@
     <div class="modal-head">
       <span class="modal-title" id="detailTitle">Nuevo préstamo</span>
       <button class="close-btn" id="closeFormBtn" aria-label="Cerrar">×</button>
+    </div>
+
+    <div class="detail-head" id="detailHead">
+      <div class="avatar" id="dhAvatar"></div>
+      <div><div class="item-name" id="dhName"></div><div class="item-meta" id="dhMeta" style="white-space:normal"></div></div>
     </div>
 
     <div id="formSection">
@@ -480,6 +570,19 @@
           <label class="label" for="dueDateInput">Fecha de cobro</label>
           <input class="input" id="dueDateInput" type="date" />
           <div class="error" id="dueDateError" style="display:none"></div>
+        </div>
+      </div>
+
+      <div class="row two" style="margin-bottom:14px">
+        <div class="field">
+          <label class="label" for="rateInput">Interés mensual (%) · opcional</label>
+          <input class="input" id="rateInput" inputmode="decimal" placeholder="0" autocomplete="off" />
+          <div class="hint">Interés simple, calculado por día</div>
+        </div>
+        <div class="field">
+          <label class="label" for="moraInput">Mora diaria (%) · opcional</label>
+          <input class="input" id="moraInput" inputmode="decimal" placeholder="0" autocomplete="off" />
+          <div class="hint">Recargo por cada día vencido</div>
         </div>
       </div>
 
@@ -515,6 +618,7 @@
     <div class="form-actions">
       <button class="btn btn-primary" id="saveBtn">Guardar</button>
       <button class="btn btn-ghost"   id="cancelBtn">Cancelar</button>
+      <button class="btn btn-ghost" id="editBtn" style="display:none">Editar</button>
       <button class="btn btn-danger"  id="deleteBtn" style="display:none">Eliminar</button>
       <button class="btn btn-success" id="whatsappBtn" style="display:none">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/><path d="M12 0C5.373 0 0 5.373 0 12c0 2.1.546 4.071 1.502 5.787L0 24l6.387-1.474A11.95 11.95 0 0012 24c6.627 0 12-5.373 12-12S18.627 0 12 0zm0 22c-1.917 0-3.71-.5-5.26-1.375L2.5 21.75l1.16-4.11A9.956 9.956 0 012 12C2 6.477 6.477 2 12 2s10 4.477 10 10-4.477 10-10 10z"/></svg>
@@ -532,6 +636,7 @@
         <div class="summary-box"><div class="s-label">Pagado</div><div class="s-value c-success" id="sumPaid">—</div></div>
         <div class="summary-box"><div class="s-label">Saldo</div><div class="s-value c-warning" id="sumBalance">—</div></div>
       </div>
+      <div class="hint" id="sumDetail" style="margin-bottom:12px"></div>
 
       <div class="section-label">Registrar pago</div>
       <div class="row two" style="margin-bottom:12px">
@@ -561,6 +666,27 @@
   </section>
 </div>
 
+<div id="tutorial" role="dialog" aria-modal="true" aria-labelledby="tuTitle">
+  <div class="tu-card">
+    <div class="tu-icon" id="tuIcon"></div>
+    <div class="tu-title" id="tuTitle"></div>
+    <div class="tu-text" id="tuText"></div>
+    <div class="tu-dots" id="tuDots"></div>
+    <div class="tu-actions"><button class="btn btn-ghost" id="tuBack">Atrás</button><button class="btn btn-primary" id="tuNext">Siguiente</button></div>
+    <button class="link-btn" id="tuSkip">Saltar tutorial</button>
+  </div>
+</div>
+<div id="notifPrompt" role="dialog" aria-label="Avisos de vencimiento">
+  <div class="np-icon"><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg></div>
+  <div class="np-text"><b>Avisos de cobros</b>¿Quieres que te avisemos cuando un préstamo venza o esté por vencer?</div>
+  <div class="np-actions"><button class="btn btn-primary" id="npYes">Activar</button><button class="btn btn-ghost" id="npNo">Desactivar</button></div>
+</div>
+<div id="themeMenu" role="menu">
+  <button data-theme="oscuro"><i style="background:linear-gradient(135deg,#4f8cff,#06d6a0)"></i><span><b>Oscuro</b><small>El diseño actual</small></span></button>
+  <button data-theme="claro"><i style="background:linear-gradient(135deg,#ffffff,#0e9f6e)"></i><span><b>Claro</b><small>Limpio y luminoso, estilo app bancaria</small></span></button>
+  <button data-theme="fintech"><i style="background:linear-gradient(135deg,#8a3ff0,#ff6bd6)"></i><span><b>Fintech</b><small>Saldo grande arriba, estilo billetera digital</small></span></button>
+  <button data-theme="compacto"><i style="background:linear-gradient(135deg,#0f172a,#38bdf8)"></i><span><b>Compacto</b><small>Lista densa, ideal con muchos préstamos</small></span></button>
+</div>
 <div id="photoModal"><img id="modalImg" src="" alt="Foto ampliada" /></div>
 <div id="toast" role="status" aria-live="polite"><span id="toastMsg"></span><button id="toastUndo" style="display:none">Deshacer</button></div>
 
@@ -596,67 +722,164 @@
   let undoSnap = null, toastTimer = null;
   let pendingPhoto = null, photoBusy = Promise.resolve(), pickingUntil = 0, draftTimer = null;
 
-  /* ───────── Almacenamiento seguro ───────── */
-  function normalizeLoan(raw) {
-    if (!raw || typeof raw !== 'object') return null;
-    const photo = typeof raw.photo === 'string' && raw.photo.startsWith('data:image/') ? raw.photo : null;
-    return {
-      id: String(raw.id ?? uid()),
-      name: String(raw.name ?? 'Sin nombre'),
-      cedula: String(raw.cedula ?? ''),
-      amount: Number(raw.amount) || 0,
-      dueDate: typeof raw.dueDate === 'string' ? raw.dueDate : '',
-      phone: String(raw.phone ?? ''),
-      location: String(raw.location ?? ''),
-      notes: String(raw.notes ?? ''),
-      photo,
-      payments: (Array.isArray(raw.payments) ? raw.payments : [])
-        .filter(p => p && Number(p.amount) > 0)
-        .map(p => ({ id: String(p.id ?? uid()), amount: Number(p.amount), date: String(p.date ?? todayStr()) }))
-    };
+  const diasEntre = (a, b) => { const x = parseDate(a), y = parseDate(b); return x && y ? Math.round((y - x) / 86400000) : 0; };
+
+  class Pago {
+    constructor({ id, amount, date }) {
+      this.id = String(id ?? uid()); this.amount = Number(amount); this.date = String(date ?? todayStr());
+    }
+    toJSON() { return { id: this.id, amount: this.amount, date: this.date }; }
   }
 
-  function load() {
-    let raw = null;
-    try { raw = localStorage.getItem(STORAGE_KEY); } catch (e) { /* almacenamiento bloqueado */ }
-    loans = [];
-    if (raw) {
+  class Prestamo {
+    #pagos = [];
+    constructor(d) {
+      this.id = String(d.id ?? uid());
+      this.name = String(d.name ?? 'Sin nombre');
+      this.cedula = String(d.cedula ?? '');
+      this.amount = Number(d.amount) || 0;
+      this.dueDate = typeof d.dueDate === 'string' ? d.dueDate : '';
+      this.startDate = typeof d.startDate === 'string' && d.startDate ? d.startDate : todayStr();
+      this.phone = String(d.phone ?? '');
+      this.location = String(d.location ?? '');
+      this.notes = String(d.notes ?? '');
+      this.photo = typeof d.photo === 'string' && d.photo.startsWith('data:image/') ? d.photo : null;
+      this.tasa = Math.max(0, Number(d.tasa) || 0);
+      this.mora = Math.max(0, Number(d.mora) || 0);
+      this.reemplazarPagos(Array.isArray(d.payments) ? d.payments : []);
+    }
+    static desde(raw) {
+      if (!raw || typeof raw !== 'object') return null;
+      return (Number(raw.tasa) > 0 || Number(raw.mora) > 0) ? new PrestamoConInteres(raw) : new Prestamo(raw);
+    }
+    get payments() { return [...this.#pagos]; }
+    reemplazarPagos(lista) {
+      this.#pagos = lista.filter(p => p && Number(p.amount) > 0).map(p => new Pago(p));
+    }
+    registrarPago(monto, fecha) { this.#pagos.push(new Pago({ amount: monto, date: fecha })); }
+    eliminarPago(id) { this.#pagos = this.#pagos.filter(p => p.id !== id); }
+
+    interes(fecha) { return 0; }
+    recargoMora(fecha) { return 0; }
+    total(fecha) { return r2(this.amount + this.interes(fecha) + this.recargoMora(fecha)); }
+    totalPagado() { return r2(this.#pagos.reduce((a, p) => a + p.amount, 0)); }
+
+    fechaCorte() {
+      let acum = 0;
+      for (const p of [...this.#pagos].sort((a, b) => a.date.localeCompare(b.date))) {
+        acum += p.amount;
+        if (acum >= this.total(p.date) - 0.005) return p.date;
+      }
+      return todayStr();
+    }
+    saldo() { return Math.max(0, r2(this.total(this.fechaCorte()) - this.totalPagado())); }
+
+    resumen() {
+      const paid = this.totalPagado(), balance = this.saldo(), total = this.total(this.fechaCorte());
+      const status = balance <= 0 ? 'paid' : paid > 0 ? 'partial' : 'pending';
+      const days = this.dueDate ? daysUntil(this.dueDate) : null;
+      return { paid, balance, status, days, overdue: balance > 0 && days !== null && days < 0, pct: total > 0 ? Math.min(100, paid / total * 100) : 0 };
+    }
+    toJSON() {
+      const { id, name, cedula, amount, dueDate, startDate, phone, location, notes, photo, tasa, mora } = this;
+      return { id, name, cedula, amount, dueDate, startDate, phone, location, notes, photo, tasa, mora, payments: this.#pagos.map(p => p.toJSON()) };
+    }
+  }
+
+  class PrestamoConInteres extends Prestamo {
+    interes(fecha) { return r2(this.amount * this.tasa / 100 * Math.max(0, diasEntre(this.startDate, fecha)) / 30); }
+    recargoMora(fecha) { return this.dueDate ? r2(this.amount * this.mora / 100 * Math.max(0, diasEntre(this.dueDate, fecha))) : 0; }
+  }
+
+  class RepositorioPrestamos {
+    constructor(key) { this.key = key; }
+    cargar() {
+      let raw = null;
+      try { raw = localStorage.getItem(this.key); } catch (e) { /* almacenamiento bloqueado */ }
+      if (!raw) return [];
       try {
         const d = JSON.parse(raw);
         if (!Array.isArray(d)) throw new Error('formato');
-        loans = d.map(normalizeLoan).filter(Boolean);
+        return d.map(x => Prestamo.desde(x)).filter(Boolean);
       } catch (e) {
         // Nunca sobrescribimos datos ilegibles sin guardar antes una copia
-        try { localStorage.setItem(STORAGE_KEY + '_corrupto', raw); } catch (_) {}
+        try { localStorage.setItem(this.key + '_corrupto', raw); } catch (_) {}
         alert('Los datos guardados no se pudieron leer. Se conservó una copia de seguridad interna; no se perdió nada.');
+        return [];
       }
     }
-    renderList();
-  }
-
-  function persist() {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(loans));
-      return true;
-    } catch (e) {
-      alert('No se pudo guardar: el almacenamiento del navegador está lleno o bloqueado.\n\nDescarga un respaldo ahora y considera quitar algunas fotos.');
-      return false;
+    guardar(items) {
+      try { localStorage.setItem(this.key, JSON.stringify(items)); return true; }
+      catch (e) {
+        alert('No se pudo guardar: el almacenamiento del navegador está lleno o bloqueado.\n\nDescarga un respaldo ahora y considera quitar algunas fotos.');
+        return false;
+      }
     }
   }
+
+  class AgendaCobros {
+    static contar(prestamos) {
+      let late = 0, today = 0, week = 0;
+      prestamos.forEach(l => {
+        const i = l.resumen(); if (i.balance <= 0 || i.days === null) return;
+        if (i.days < 0) late++; else if (i.days === 0) today++; else if (i.days <= 7) week++;
+      });
+      return { late, today, week };
+    }
+    static totales(prestamos) {
+      let lent = 0, paid = 0, bal = 0;
+      prestamos.forEach(l => { const i = l.resumen(); lent += l.amount; paid += i.paid; bal += i.balance; });
+      return { lent, paid, bal };
+    }
+  }
+
+  class Notificador {
+    static CLAVE = 'youcredit_avisos';
+    static ULTIMO = 'youcredit_aviso_ultimo';
+    get soportado() { return 'Notification' in window; }
+    get activo() { return this.soportado && Notification.permission === 'granted' && this.#leer(Notificador.CLAVE) !== 'off'; }
+    #leer(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+    #escribir(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+    async activar() {
+      if (!this.soportado) return false;
+      const permiso = Notification.permission === 'granted' ? 'granted' : await Notification.requestPermission();
+      if (permiso !== 'granted') return false;
+      this.#escribir(Notificador.CLAVE, 'on'); return true;
+    }
+    desactivar() { this.#escribir(Notificador.CLAVE, 'off'); }
+    static texto({ late, today, week }) {
+      const p = [];
+      if (late) p.push(`${late} ${plural(late, 'vencido', 'vencidos')}`);
+      if (today) p.push(`${today} ${plural(today, 'vence hoy', 'vencen hoy')}`);
+      if (week) p.push(`${week} en los próximos 7 días`);
+      return p.join(' · ');
+    }
+    revisar(prestamos) {
+      const r = AgendaCobros.contar(prestamos);
+      if (!this.activo || !(r.late || r.today || r.week)) return;
+      const firma = todayStr() + JSON.stringify(r);
+      if (this.#leer(Notificador.ULTIMO) === firma) return;
+      this.#escribir(Notificador.ULTIMO, firma);
+      this.#mostrar('You Credit: cobros pendientes', Notificador.texto(r));
+    }
+    #mostrar(titulo, cuerpo) {
+      const op = { body: cuerpo, icon: 'icons/icon-192.png', tag: 'youcredit-cobros' };
+      const directo = () => { try { new Notification(titulo, op); } catch (e) {} };
+      if ('serviceWorker' in navigator) navigator.serviceWorker.getRegistration().then(r => r ? r.showNotification(titulo, op) : directo()).catch(directo);
+      else directo();
+    }
+  }
+
+  const normalizeLoan = raw => Prestamo.desde(raw);
+  const repo = new RepositorioPrestamos(STORAGE_KEY);
+  function load() { loans = repo.cargar(); renderList(); }
+  function persist() { return repo.guardar(loans); }
 
   // Pide al navegador que no borre los datos automáticamente
   if (navigator.storage && navigator.storage.persist) { navigator.storage.persist().catch(() => {}); }
 
   /* ───────── Cálculos ───────── */
-  function info(l) {
-    const paid = r2(l.payments.reduce((a, p) => a + p.amount, 0));
-    const balance = Math.max(0, r2(l.amount - paid));
-    const status = balance <= 0 ? 'paid' : paid > 0 ? 'partial' : 'pending';
-    const days = l.dueDate ? daysUntil(l.dueDate) : null;
-    const overdue = balance > 0 && days !== null && days < 0;
-    const pct = l.amount > 0 ? Math.min(100, (paid / l.amount) * 100) : 0;
-    return { paid, balance, status, days, overdue, pct };
-  }
+  const info = l => l.resumen();
 
   function avClass(name) { const c = (name || '?').trim().toLowerCase().charCodeAt(0) || 0; return 'av-' + (c % 6); }
   function initials(name) {
@@ -673,7 +896,7 @@
   /* ───────── Render ───────── */
   function renderStats() {
     let lent = 0, paid = 0, bal = 0;
-    loans.forEach(l => { const i = info(l); lent += l.amount; paid += i.paid; bal += i.balance; });
+    ({ lent, paid, bal } = AgendaCobros.totales(loans));
     $('#statTotal').textContent = loans.length;
     $('#statLent').textContent = currency(lent);
     $('#statBalance').textContent = currency(bal);
@@ -681,11 +904,7 @@
   }
 
   function renderAgenda() {
-    let late = 0, today = 0, week = 0;
-    loans.forEach(l => {
-      const i = info(l); if (i.balance <= 0 || i.days === null) return;
-      if (i.days < 0) late++; else if (i.days === 0) today++; else if (i.days <= 7) week++;
-    });
+    const { late, today, week } = AgendaCobros.contar(loans);
     const f = $('#statusFilter').value;
     const chip = (cls, key, label, n) =>
       `<button class="chip ${cls} ${n ? 'on-alert' : ''} ${f === key ? 'active' : ''}" data-filter="${key}">${label} <b>${n}</b></button>`;
@@ -714,7 +933,7 @@
   }
 
   function renderList() {
-    renderStats(); renderAgenda(); renderBackupInfo();
+    renderStats(); renderAgenda(); renderBackupInfo(); renderAlertBanner();
     const list = $('#loanList'); list.innerHTML = '';
     const q = norm($('#searchInput').value.trim());
     const qDigits = q.replace(/\D/g, '');
@@ -772,15 +991,33 @@
           <div class="item-balance">${currency(i.balance)}</div>
           <div class="item-due ${due.cls}">${due.txt}</div>
           ${l.dueDate ? `<div class="item-date">${fmtDate(l.dueDate)}</div>` : ''}
+          <button type="button" class="btn btn-ghost edit-btn">Editar</button>
         </div>`;
       item.addEventListener('click', () => openDetail(l.id));
-      item.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openDetail(l.id); } });
+      item.addEventListener('keydown', e => { if (e.target !== item) return; if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openDetail(l.id); } });
+      item.querySelector('.edit-btn').addEventListener('click', e => { e.stopPropagation(); openEdit(l.id); });
       if (l.photo) item.querySelector('.avatar').addEventListener('click', e => { e.stopPropagation(); showPhoto(l.photo); });
       list.appendChild(item);
     }
   }
 
   /* ───────── Modal (con botón "atrás" del móvil) ───────── */
+  let mode = 'new';
+  function setMode(m) {
+    mode = m;
+    const d = m === 'detail';
+    $('#detailCard').classList.toggle('mode-detail', d);
+    $('#detailHead').style.display = d ? 'flex' : 'none';
+    $('#formSection').style.display = d ? 'none' : 'block';
+    $('#summarySection').style.display = d ? 'block' : 'none';
+    $('#saveBtn').style.display = d ? 'none' : '';
+    $('#editBtn').style.display = d ? 'inline-flex' : 'none';
+    $('#deleteBtn').style.display = d ? 'inline-flex' : 'none';
+    $('#cancelBtn').textContent = d ? 'Cerrar' : 'Cancelar';
+    $('#detailTitle').textContent = m === 'new' ? 'Nuevo préstamo' : m === 'edit' ? 'Editar préstamo' : 'Préstamo';
+    if (!d) { $('#whatsappBtn').style.display = 'none'; $('#callBtn').style.display = 'none'; }
+  }
+
   function openModal() {
     $('#formModal').style.display = 'flex';
     $('#formModal').scrollTop = 0;
@@ -850,7 +1087,7 @@
   }
 
   /* ───────── Borrador (por si el móvil recarga la página al abrir la cámara/galería) ───────── */
-  const DRAFT_FIELDS = ['nameInput', 'cedulaInput', 'amountInput', 'dueDateInput', 'phoneInput', 'locationInput', 'notesInput'];
+  const DRAFT_FIELDS = ['nameInput', 'cedulaInput', 'amountInput', 'rateInput', 'moraInput', 'dueDateInput', 'phoneInput', 'locationInput', 'notesInput'];
   function saveDraft() {
     if (!modalOpen) return;
     const d = { ts: Date.now(), id: currentId, removePhoto, photo: pendingPhoto };
@@ -862,7 +1099,7 @@
     let d = null;
     try { d = JSON.parse(localStorage.getItem(DRAFT_KEY) || 'null'); } catch (e) {}
     if (!d || Date.now() - d.ts > 2 * 3600 * 1000) { clearDraft(); return; }
-    if (d.id) { if (!loans.find(l => l.id === d.id)) { clearDraft(); return; } openDetail(d.id); } else newLoan();
+    if (d.id) { if (!loans.find(l => l.id === d.id)) { clearDraft(); return; } openEdit(d.id); } else newLoan();
     DRAFT_FIELDS.forEach(f => { if (d[f] != null) $('#' + f).value = d[f]; });
     if (d.photo) { pendingPhoto = d.photo; showPhotoPreview(d.photo); $('#removePhotoBtn').style.display = 'inline-block'; $('#photoHint').textContent = 'Foto lista. Se guardará con el préstamo.'; }
     else if (d.removePhoto) { removePhoto = true; showPhotoPreview(null); $('#removePhotoBtn').style.display = 'none'; $('#photoHint').textContent = 'La foto se quitará al guardar.'; }
@@ -872,12 +1109,8 @@
 
   function newLoan() {
     currentId = null; clearErrors();
-    $('#detailTitle').textContent = 'Nuevo préstamo';
-    $('#deleteBtn').style.display = 'none';
-    $('#whatsappBtn').style.display = 'none';
-    $('#callBtn').style.display = 'none';
-    $('#summarySection').style.display = 'none';
-    ['#nameInput', '#cedulaInput', '#amountInput', '#phoneInput', '#locationInput', '#notesInput'].forEach(s => $(s).value = '');
+    setMode('new');
+    ['#nameInput', '#cedulaInput', '#amountInput', '#rateInput', '#moraInput', '#phoneInput', '#locationInput', '#notesInput'].forEach(s => $(s).value = '');
     $('#dueDateInput').value = todayStr();
     resetPhotoUI(null);
     openModal();
@@ -904,6 +1137,8 @@
     clearErrors();
     const name = $('#nameInput').value.trim(), cedula = $('#cedulaInput').value.trim();
     const amount = r2(parseMoney($('#amountInput').value)), dueDate = $('#dueDateInput').value;
+    const pct = id => Math.min(100, Math.max(0, Number(String($(id).value).replace(',', '.')) || 0));
+    const tasa = pct('#rateInput'), mora = pct('#moraInput');
     const phone = $('#phoneInput').value.trim(), location = $('#locationInput').value.trim(), notes = $('#notesInput').value.trim();
     const cur = currentId ? loans.find(l => l.id === currentId) : null;
 
@@ -926,39 +1161,46 @@
       const photo = pendingPhoto;
       const prev = loans;
       if (!cur) {
-        loans = [...loans, { id: uid(), name, cedula, amount, dueDate, phone, location, notes, photo: photo || null, payments: [] }];
+        loans = [...loans, Prestamo.desde({ id: uid(), name, cedula, amount, dueDate, startDate: todayStr(), tasa, mora, phone, location, notes, photo: photo || null, payments: [] })];
       } else {
-        loans = loans.map(l => l.id !== currentId ? l : {
-          ...l, name, cedula, amount, dueDate, phone, location, notes,
+        loans = loans.map(l => l.id !== currentId ? l : Prestamo.desde({
+          ...l.toJSON(), name, cedula, amount, dueDate, tasa, mora, phone, location, notes,
           photo: photo || (removePhoto ? null : l.photo)
-        });
+        }));
       }
       if (!persist()) { loans = prev; return; }
       renderList(); closeModal(); toast('Préstamo guardado');
     } finally { saving = false; $('#saveBtn').disabled = false; }
   }
 
-  function openDetail(id) {
+  function openDetail(id, modo = 'detail') {
     const l = loans.find(x => x.id === id); if (!l) return;
     currentId = id; clearErrors();
-    $('#detailTitle').textContent = 'Editar préstamo';
-    $('#deleteBtn').style.display = 'inline-flex';
-    $('#summarySection').style.display = 'block';
     $('#nameInput').value = l.name; $('#cedulaInput').value = l.cedula;
-    $('#amountInput').value = l.amount; $('#dueDateInput').value = l.dueDate;
+    $('#amountInput').value = l.amount; $('#rateInput').value = l.tasa || ''; $('#moraInput').value = l.mora || ''; $('#dueDateInput').value = l.dueDate;
     $('#phoneInput').value = l.phone; $('#locationInput').value = l.location; $('#notesInput').value = l.notes;
     resetPhotoUI(l.photo);
     $('#paymentInput').value = ''; $('#paymentDateInput').value = todayStr();
     renderDetail();
+    setMode(modo);
     openModal();
   }
+  const openEdit = id => openDetail(id, 'edit');
 
   function renderDetail() {
     const l = loans.find(x => x.id === currentId); if (!l) return;
     const i = info(l);
+    const av = $('#dhAvatar');
+    av.className = 'avatar ' + (l.photo ? '' : avClass(l.name));
+    av.innerHTML = l.photo ? `<img src="${esc(l.photo)}" alt="">` : esc(initials(l.name));
+    av.onclick = l.photo ? () => showPhoto(l.photo) : null;
+    $('#dhName').textContent = l.name;
+    $('#dhMeta').textContent = [l.cedula, l.phone].filter(Boolean).join(' · ');
     $('#sumAmount').textContent = currency(l.amount);
     $('#sumPaid').textContent = currency(i.paid);
     $('#sumBalance').textContent = currency(i.balance);
+    const corte = l.fechaCorte();
+    $('#sumDetail').textContent = l instanceof PrestamoConInteres ? `Capital ${currency(l.amount)} + interés ${currency(l.interes(corte))} + mora ${currency(l.recargoMora(corte))}` : 'Sin interés ni mora.';
 
     const pmts = [...l.payments].sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0));
     $('#paymentsList').innerHTML = pmts.length === 0
@@ -989,9 +1231,9 @@
     if (!(amount > 0)) { setError('paymentInput', 'paymentError', i.balance <= 0 ? 'Este préstamo ya está saldado.' : 'Escribe un monto válido.'); return; }
     if (amount > i.balance + 0.001) { setError('paymentInput', 'paymentError', `Excede el saldo pendiente (${currency(i.balance)}).`); return; }
 
-    const prev = l.payments;
-    l.payments = [...prev, { id: uid(), amount, date }];
-    if (!persist()) { l.payments = prev; return; }
+    const antes = l.payments;
+    l.registrarPago(amount, date);
+    if (!persist()) { l.reemplazarPagos(antes); return; }
     $('#paymentInput').value = '';
     renderList(); renderDetail();
     toast('Pago registrado');
@@ -1001,9 +1243,9 @@
     const l = loans.find(x => x.id === currentId); if (!l) return;
     if (!confirm('¿Eliminar este pago?')) return;
     undoSnap = JSON.stringify(loans);
-    const prev = l.payments;
-    l.payments = prev.filter(p => p.id !== pid);
-    if (!persist()) { l.payments = prev; return; }
+    const antes = l.payments;
+    l.eliminarPago(pid);
+    if (!persist()) { l.reemplazarPagos(antes); return; }
     renderList(); renderDetail();
     toast('Pago eliminado', undo);
   }
@@ -1097,6 +1339,7 @@
   $('#addPaymentBtn').onclick = () => addPayment(false);
   $('#payAllBtn').onclick = () => addPayment(true);
   $('#deleteBtn').onclick = deleteLoan;
+  $('#editBtn').onclick = () => setMode('edit');
   $('#exportBtn').onclick = exportData;
   $('#importBtn').onclick = importData;
   $('#clearBtn').onclick = clearAll;
@@ -1127,7 +1370,37 @@
   // Si abres la app en dos pestañas, se mantienen sincronizadas
   window.addEventListener('storage', e => { if (e.key === STORAGE_KEY && !modalOpen) load(); });
   // Al volver a la app (otro día) se recalculan vencimientos
-  document.addEventListener('visibilitychange', () => { if (!document.hidden && !modalOpen) renderList(); });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && !modalOpen) { renderList(); revisarAvisos(); } });
+
+  /* ───────── Avisos: banner + notificaciones ───────── */
+  const notificador = new Notificador();
+  let bannerCerrado = false;
+  function renderAlertBanner() {
+    const r = AgendaCobros.contar(loans), b = $('#alertBanner');
+    if (bannerCerrado || !(r.late || r.today || r.week)) { b.style.display = 'none'; return; }
+    b.className = 'alert-banner' + (r.late || r.today ? '' : ' warn');
+    $('#alertText').textContent = '⚠ ' + Notificador.texto(r);
+    b.style.display = 'flex';
+  }
+  const ico = d => `<svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">${d}</svg>`;
+  const BELL = ico('<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>');
+  const BELL_OFF = ico('<path d="M8.7 3A6 6 0 0 1 18 8a21.3 21.3 0 0 0 .6 5"/><path d="M17 17H3s3-2 3-9a4.67 4.67 0 0 1 .3-1.7"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/><path d="m2 2 20 20"/>');
+  function renderBell() {
+    const on = notificador.activo;
+    $('#bellBtn').innerHTML = on ? BELL : BELL_OFF; $('#bellBtn').classList.toggle('btn-on', on);
+    $('#bellBtn').title = on ? 'Avisos activados' : 'Activar avisos';
+  }
+  const revisarAvisos = () => notificador.revisar(loans);
+  $('#bellBtn').onclick = async () => {
+    if (notificador.activo) { notificador.desactivar(); toast('Avisos desactivados'); }
+    else if (await notificador.activar()) { toast('Avisos activados'); revisarAvisos(); }
+    else toast(notificador.soportado ? 'Permiso denegado en el navegador' : 'Este navegador no admite avisos');
+    renderBell();
+  };
+  $('#alertClose').onclick = () => { bannerCerrado = true; renderAlertBanner(); };
+  $('#alertView').onclick = () => { const r = AgendaCobros.contar(loans); $('#statusFilter').value = r.late ? 'overdue' : r.today ? 'today' : 'week'; renderList(); };
+  setInterval(revisarAvisos, 30 * 60 * 1000);
+
 
   /* ───────── App instalable (PWA) ───────── */
   const INSTALL_KEY = 'youcredit_install_dismissed';   // se vuelve a ofrecer a los 7 días
@@ -1187,7 +1460,74 @@
     window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
   }
 
+  const preguntado = () => { try { return localStorage.getItem('youcredit_avisos_preguntado'); } catch (e) { return '1'; } };
+  function cerrarPregunta() {
+    $('#notifPrompt').style.display = 'none';
+    try { localStorage.setItem('youcredit_avisos_preguntado', '1'); } catch (e) {}
+  }
+  $('#npYes').onclick = async () => {
+    const ok = await notificador.activar();
+    cerrarPregunta(); renderBell();
+    toast(ok ? 'Avisos activados' : 'No se pudo activar: revisa los permisos del navegador');
+    if (ok) revisarAvisos();
+  };
+  $('#npNo').onclick = () => { notificador.desactivar(); cerrarPregunta(); renderBell(); toast('Avisos desactivados'); };
+  function preguntarAvisos() {
+    if (notificador.soportado && Notification.permission === 'default' && !preguntado()) $('#notifPrompt').style.display = 'flex';
+  }
+
+  const TU_KEY = 'youcredit_tutorial';
+  const PASOS = [
+    { i: ico('<path d="M12 5v14M5 12h14"/>'), t: 'Crear un préstamo', d: 'Toca "Nuevo préstamo" (en el celular, el botón + de abajo). Escribe el nombre, la cédula, el monto y la fecha de cobro. El teléfono y la foto son opcionales.' },
+    { i: ico('<path d="m22 7-8.5 8.5-5-5L2 17"/><path d="M16 7h6v6"/>'), t: 'Interés y mora', d: 'Si pones un interés mensual, el saldo crece cada día. Si pones mora diaria, se suma un recargo por cada día vencido. La app lo calcula sola.' },
+    { i: ico('<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>'), t: 'Tu lista de cobros', d: 'Cada préstamo muestra su saldo, su estado y los días que faltan para cobrar. Los botones de arriba (Vencidos, Hoy, Próximos 7 días) filtran la lista, y el buscador encuentra por nombre, cédula o teléfono.' },
+    { i: ico('<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>'), t: 'Detalle del préstamo', d: 'Toca un préstamo para abrir su menú: la foto, WhatsApp para recordarle el pago, Llamar, Editar y Eliminar. El botón Editar de la lista abre directo el formulario.' },
+    { i: ico('<rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2"/><path d="M6 12h.01M18 12h.01"/>'), t: 'Registrar pagos', d: 'En el detalle escribe el monto y la fecha y toca "Agregar pago", o usa "Pagar saldo completo". El saldo y el estado se actualizan solos. Si borras un pago por error, puedes deshacerlo.' },
+    { i: BELL, t: 'Avisos de vencimiento', d: 'Con la campana activas los avisos. La app te avisa de los préstamos vencidos o por vencer al abrirla y cada 30 minutos mientras esté abierta.' },
+    { i: ico('<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/>'), t: 'Respaldo y diseño', d: 'Tus datos se guardan solo en este dispositivo: descarga un respaldo con el botón de descarga y restáuralo con el de importar. La paleta cambia el diseño de la app.' }
+  ];
+  let paso = -1;
+  function tuRender() {
+    const q = paso < 0, p = PASOS[paso];
+    $('#tuIcon').innerHTML = q ? ico('<circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/>') : p.i;
+    $('#tuTitle').textContent = q ? '¡Bienvenido a YouCredit!' : p.t;
+    $('#tuText').textContent = q ? '¿Quieres ver un tutorial rápido de cómo usar la app?' : p.d;
+    $('#tuDots').innerHTML = q ? '' : PASOS.map((_, i) => `<i class="${i === paso ? 'on' : ''}"></i>`).join('');
+    $('#tuSkip').style.display = q ? 'none' : '';
+    $('#tuBack').textContent = q ? 'Ahora no' : 'Atrás';
+    $('#tuBack').disabled = paso === 0;
+    $('#tuNext').textContent = q ? 'Ver tutorial' : paso === PASOS.length - 1 ? 'Empezar' : 'Siguiente';
+  }
+  function abrirTutorial(pregunta) { paso = pregunta ? -1 : 0; tuRender(); $('#tutorial').style.display = 'flex'; }
+  function cerrarTutorial() {
+    $('#tutorial').style.display = 'none';
+    try { localStorage.setItem(TU_KEY, '1'); } catch (e) {}
+    preguntarAvisos();
+  }
+  $('#tuNext').onclick = () => { if (paso === PASOS.length - 1) cerrarTutorial(); else { paso++; tuRender(); } };
+  $('#tuBack').onclick = () => { if (paso < 0) cerrarTutorial(); else if (paso > 0) { paso--; tuRender(); } };
+  $('#tuSkip').onclick = cerrarTutorial;
+  $('#helpFooter').onclick = () => abrirTutorial(false);
+  setTimeout(() => {
+    let visto = null; try { visto = localStorage.getItem(TU_KEY); } catch (e) {}
+    if (visto) preguntarAvisos(); else abrirTutorial(true);
+  }, 1900);
+
+  const TEMAS = { oscuro: '#060c14', claro: '#f3f5f9', fintech: '#12082a', compacto: '#0f172a' };
+  function aplicarTema(t) {
+    if (!TEMAS[t]) t = 'oscuro';
+    document.documentElement.dataset.theme = t;
+    document.querySelector('meta[name="theme-color"]').content = TEMAS[t];
+    document.querySelectorAll('#themeMenu button').forEach(b => b.classList.toggle('on', b.dataset.theme === t));
+    try { localStorage.setItem('youcredit_theme', t); } catch (e) {}
+  }
+  $('#themeBtn').onclick = () => { const m = $('#themeMenu'); m.style.display = m.style.display === 'block' ? 'none' : 'block'; };
+  $('#themeMenu').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { aplicarTema(b.dataset.theme); $('#themeMenu').style.display = 'none'; } });
+  document.addEventListener('click', e => { if (!e.target.closest('#themeMenu, #themeBtn')) $('#themeMenu').style.display = 'none'; });
+  aplicarTema(document.documentElement.dataset.theme);
+
   load();
+  renderBell(); revisarAvisos();
   restoreDraft();
 </script>
 </body>
