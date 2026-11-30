@@ -2,7 +2,7 @@
    Los préstamos viven en localStorage; este archivo solo guarda la app
    (HTML, iconos, fuente) para que abra sin internet. NO toca tus datos.
    Al publicar cambios, sube el número de VERSION. */
-const VERSION = 'v1';
+const VERSION = 'v3';
 const CACHE = 'youcredit-' + VERSION;
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png'];
 
@@ -49,4 +49,10 @@ self.addEventListener('fetch', e => {
       })
     );
   }
+});
+
+self.addEventListener('notificationclick', e => {
+  e.notification.close();
+  e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true })
+    .then(cs => cs.length ? cs[0].focus() : self.clients.openWindow('./')));
 });
