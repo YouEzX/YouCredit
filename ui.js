@@ -72,17 +72,30 @@ const bp2=V.prestamo;V.prestamo=id=>{const h=bp2(id);return pres(id)?h.replace(/
 P.tabla='M4 4h16v16H4zM4 10h16M4 15h16M10 4v16';
 TIT.abono='Abono a capital';
 const capPend=p=>{const k=info(p).hechas;return r2(p.monto-sum(p.montos.slice(0,k),m=>m)+sum(p.its.slice(0,k),i=>i))};
-V.abono=id=>{const p=pres(id);if(!p?.its)return vacio('Solo aplica a préstamos francés o alemán.');const x=info(p),k=x.hechas,cap=capPend(p);
+function corridos(p){const k=info(p).hechas,prev=k?p.fechas[k-1]:p.inicio,dias=Math.round((new Date(hoy())-new Date(prev))/864e5);return Math.max(0,Math.min(1,dias/({Diario:1,Semanal:7,Quincenal:15,Mensual:30}[p.frec])))}
+function plan(p,k,queda,efecto){const resto=p.n-k;if(queda<=0)return{montos:[],its:[]};
+ if(efecto!=='corta')return calc({monto:queda,n:resto,tasa:p.tasa,sis:p.sis});
+ const i=p.tasa/100,fija=p.montos[k],abono=r2(p.montos[k]-p.its[k]),montos=[],its=[];let s=queda;
+ while(s>0.004&&montos.length<resto){const it=r2(s*i);let cap=montos.length===resto-1?s:Math.min(s,p.sis==='Francés'?r2(fija-it):abono);if(!(cap>0))return calc({monto:queda,n:resto,tasa:p.tasa,sis:p.sis});montos.push(r2(cap+it));its.push(it);s=r2(s-cap)}
+ return{montos,its}}
+function abonar(p,a,tipo,efecto,corr){const k=info(p).hechas,queda=r2(capPend(p)-a),c=plan(p,k,queda,efecto),antes={montos:[...p.montos],its:[...p.its],fechas:[...p.fechas],n:p.n,total:p.total},total=r2(a+corr);
+ p.montos=[...p.montos.slice(0,k),total,...c.montos];p.its=[...p.its.slice(0,k),corr,...c.its];
+ p.fechas=[...p.fechas.slice(0,k),hoy(),...p.fechas.slice(k,k+c.montos.length)];p.n=p.montos.length;p.total=sum(p.montos,m=>m);
+ const pg={id:uid(),pid:p.id,fecha:hoy(),monto:total,mora:0,tipo,notas:'Abono a capital',antes};D.pagos.push(pg);return pg}
+V.abono=id=>{const p=pres(id);if(!p?.its)return vacio('Solo aplica a préstamos francés o alemán.');const x=info(p),k=x.hechas,cap=capPend(p),diario=r2(cap*p.tasa/100*corridos(p));
  if(x.cuotas.some(q=>q.debe>0&&q.f<=hoy())||Math.abs(x.pagado-sum(p.montos.slice(0,k),m=>m))>0.01)return vacio('Primero cobra las cuotas vencidas, las de hoy y las que estén a medias.')+link('Ver préstamo','prestamo/'+id);
  ACT.todo=()=>$('[name=monto]').value=cap;
- return card(`Capital que se debe<div class="big azul">${money(cap)}</div><div class="mut">El abono va directo al capital y las cuotas que faltan bajan.</div>`)+form(inp('Monto del abono','monto','','number',`step="0.01" min="0.01" max="${cap}" required`)+btn('Saldar todo el capital','todo','alt')+seg('Tipo de pago','tipo',['Efectivo','Transferencia','Otro']),o=>{
-  const a=r2(+o.monto);if(!(a>0&&a<=cap))return;const resto=p.n-k,queda=r2(cap-a);
-  if(queda>0&&!resto)return;
-  const antes={montos:[...p.montos],its:[...p.its],fechas:[...p.fechas],n:p.n,total:p.total};
-  const c=queda>0?calc({monto:queda,n:resto,tasa:p.tasa,sis:p.sis}):{montos:[],its:[]};
-  p.montos=[...p.montos.slice(0,k),a,...c.montos];p.its=[...p.its.slice(0,k),0,...c.its];
-  p.fechas=[...p.fechas.slice(0,k),hoy(),...(queda>0?p.fechas.slice(k):[])];p.n=p.montos.length;p.total=sum(p.montos,m=>m);
-  const pg={id:uid(),pid:id,fecha:hoy(),monto:a,mora:0,tipo:o.tipo,notas:'Abono a capital',antes};D.pagos.push(pg);save();location.replace('#recibo/'+pg.id)},'Registrar abono')};
+ return card(`Capital que se debe<div class="big azul">${money(cap)}</div><div class="mut">Interés corrido si salda hoy: ${money(diario)}</div>`)+form(inp('Abono a capital','monto','','number',`max="${cap}" required`)+btn('Saldar todo el capital','todo','alt')+seg('Después del abono','efecto',[['baja','Bajar la cuota'],['corta','Acortar el plazo']])+seg('Interés de días corridos','corr',[['si','Cobrarlo'],['no','No cobrarlo']])+seg('Tipo de pago','tipo',['Efectivo','Transferencia','Otro']),o=>{
+  const a=r2(+o.monto);if(!(a>0&&a<=cap))return;const corr=o.corr==='si'?r2(a*p.tasa/100*corridos(p)):0;
+  if(!confirm(`Abono a capital: ${money(a)}\nInterés corrido: ${money(corr)}\nTotal a cobrar: ${money(a+corr)}`))return;
+  const pg=abonar(p,a,o.tipo,o.efecto,corr);save();location.replace('#recibo/'+pg.id)},'Registrar abono')};
+const vp=V.pago;V.pago=(id,m)=>{const h=vp(id,m),p=pres(id),normal=SUB;
+ if(p?.its)SUB=(o,f)=>{const q=info(p).cuotas.filter(q=>q.debe>0),hoyT=q.filter(q=>q.f<=hoy()),exig=hoyT.length?sum(hoyT,c=>c.debe):q[0]?.debe||0,extra=r2(+o.monto-exig);
+  if(extra<=0||!confirm(`Hay ${money(extra)} de más.\nAceptar: abonarlo a capital y rebajar interés.\nCancelar: adelantar cuotas.`))return normal(o,f);
+  const primero={id:uid(),pid:id,...o,monto:exig,mora:+o.mora||0};D.pagos.push(primero);
+  if(extra>capPend(p)){D.pagos.pop();return alert('Eso pasa del capital que se debe. Cobra la cuota y luego usa Abono a capital, Saldar todo.')}
+  const pg=abonar(p,extra,o.tipo,'baja',0);save();location.replace('#recibo/'+pg.id)};
+ return h};
 const pc=pagoCard;pagoCard=x=>{const h=pc(x),anular=ACT['d'+x.id];
  ACT['d'+x.id]=()=>{const l=D.pagos.filter(y=>y.pid===x.pid),despues=l.slice(l.indexOf(x)+1);
   if(despues.some(y=>y.antes)||(x.antes&&despues.length))return alert('Primero anula los pagos hechos después de este.');
@@ -101,3 +114,22 @@ M.addEventListener('click',()=>M.querySelectorAll('[data-dinero]').forEach(i=>i.
 M.addEventListener('submit',e=>{for(const i of e.target.querySelectorAll('[data-dinero]')){const v=+i.value.replace(/,/g,'');
  const error=i.required&&!(v>0)?'Escribe un monto mayor que cero.':i.dataset.max&&v>+i.dataset.max?'El monto máximo es '+money(i.dataset.max):'';
  if(error){e.preventDefault();e.stopImmediatePropagation();alert(error);i.focus();return}}},true);
+function respaldar(){D.cfg.respaldo=hoy();save();const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(D)],{type:'application/json'}));a.download=`cartera-${hoy()}.json`;a.click()}
+let luego=false;
+const tocaRespaldo=()=>D.clientes.length&&(!D.cfg.respaldo||(new Date(hoy())-new Date(D.cfg.respaldo))/864e5>=7);
+TIT.ruta='Ruta de cobro';TIT.guia='¿Qué puedes hacer?';
+V.ruta=()=>{const l=pendientes(D).filter(q=>q.f<=hoy()),porCliente={};l.forEach(q=>{const g=porCliente[q.p.id]??={p:q.p,debe:0,n:0};g.debe=r2(g.debe+q.debe);g.n++});
+ const rutas={};Object.values(porCliente).forEach(g=>{const c=cli(g.p.cid);(rutas[c.ruta||'Sin ruta']??=[]).push({...g,c})});
+ D.visitas=D.visitas||{};
+ return card(`Por cobrar hoy, con atrasos<div class="big azul">${money(sum(l,q=>q.debe))}</div><div class="mut">${Object.keys(porCliente).length} préstamo(s) por visitar</div>`)+
+ (Object.keys(rutas).sort().map(r=>`<h3>${esc(r)} (${rutas[r].length})</h3>`+rutas[r].sort((a,b)=>(D.visitas[a.p.id]===hoy())-(D.visitas[b.p.id]===hoy())).map(g=>{const id=g.p.id,no=D.visitas[id]===hoy(),tel=(g.c.telefono||'').replace(/\D/g,'');
+  ACT['v'+id]=()=>{if(no)delete D.visitas[id];else D.visitas[id]=hoy();save();draw()};
+  return card(`${no?'<span class="tag s Vencido">No estaba</span>':''}<b>${esc(g.c.nombre)}</b><div class="mut">${g.p.num}, ${g.n} cuota(s)</div><div class="big">${money(g.debe)}</div>${g.c.direccion?`<div class="mut">${esc(g.c.direccion)}</div>`:''}<div class="cuatro"><a class="btn" href="#pago/${id}/${g.debe}">${ic('efectivo')}Cobrar</a><a class="btn alt" href="tel:${tel}">${ic('telefono')}Llamar</a>${g.c.direccion?`<a class="btn alt" target="_blank" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(g.c.direccion)}">${ic('direccion')}Mapa</a>`:''}<button class="btn alt" data-a="v${id}">${ic('alerta')}${no?'Desmarcar':'No estaba'}</button></div>`)}).join('')).join('')||vacio('No tienes cobros pendientes para hoy. 🎉'))};
+const GUIA=[['clientes','editcliente','Clientes','Guarda datos, foto, cédula y documentos. Importa desde contactos y organiza por rutas.'],['doc','nuevoprestamo','Préstamos','Interés fijo, francés o alemán; cuotas diarias, semanales, quincenales o mensuales; mora y días no laborables.'],['ruta','ruta','Ruta del día','A quién cobrar hoy, con botones para cobrar, llamar, ver el mapa o marcar que no estaba.'],['efectivo','prestamos','Pagos y abonos','Cobros parciales, abono a capital, renovación y recibos por WhatsApp.'],['tabla','prestamos','Documentos','Tabla de amortización, cronograma, contrato y fotos de la garantía. Abre un préstamo.'],['billetera','caja','Caja y gastos','Controla aportes, retiros y gastos.'],['orden','reportes','Reportes','Prestado, cobrado, interés y ganancia por fechas.'],['alerta','ajustes','Recordatorios y respaldo','Avisos de cuotas, calendario del teléfono y copia de tus datos.']];
+P.ruta=P.ruta||P.direccion;
+V.guia=()=>{if(!D.cfg.guia){D.cfg.guia=1;save()}return GUIA.map(([k,h,t,d])=>card(`<div class="cuota"><span class="av">${ic(k)}</span><div class="grow"><b>${t}</b><div class="mut">${d}</div></div>›</div>`,h)).join('')+link('Ver el tutorial paso a paso','ajustes','alt')};
+const ini=V.inicio;V.inicio=()=>{let h=ini();ACT.resp=()=>{respaldar();draw()};ACT.luego=()=>{luego=true;draw()};ACT.noguia=()=>{D.cfg.guia=1;save();draw()};
+ const aviso=tocaRespaldo()&&!luego?card(`<b>${ic('alerta')} Haz tu respaldo semanal</b><div class="mut">${D.cfg.respaldo?'El último fue el '+fecha(D.cfg.respaldo):'Todavía no has guardado ninguno'}. Guarda el archivo en Drive o en tu correo.</div>${btn('Descargar respaldo','resp')}${btn('Recordar después','luego','alt')}`):'';
+ const sabias=D.cfg.guia?'':card(`<b>Te interesa saber lo que puedes hacer con la app</b><div class="mut">Rutas de cobro, recibos, contratos, reportes y más.</div>${link('Ver todo','guia')}${btn('No mostrar más','noguia','alt')}`);
+ return aviso+sabias+h.replace('<h3>Acciones rápidas</h3>',`<a class="btn" href="#ruta">${ic('direccion')} Ruta de cobro del día</a><h3>Acciones rápidas</h3>`)};
+const aj=V.ajustes;V.ajustes=()=>{const h=aj();ACT.exp=()=>{respaldar();draw()};return link('¿Qué puedes hacer con la app?','guia','alt')+h+`<p class="mut">Último respaldo: ${D.cfg.respaldo?fecha(D.cfg.respaldo):'ninguno'}</p>`};
