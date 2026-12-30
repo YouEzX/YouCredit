@@ -115,7 +115,7 @@ reportes(){const P=D.pagos.filter(x=>en(x.fecha)&&x.tipo!=='Renovación'),pr=D.p
  const int=sum(P,intPago),mora=sum(P,x=>x.mora),gas=sum(D.gastos.filter(x=>en(x.fecha)),x=>x.monto);
  return rango()+card([['Prestado',sum(pr,p=>p.monto)],['Cobrado',sum(P,x=>x.monto+x.mora)],['Interés cobrado',int],['Mora cobrada',mora],['Gastos',gas],['Ganancia neta',r2(int+mora-gas)],['Cartera pendiente (hoy)',sum(D.prestamos,p=>info(p).saldo)]].map(([a,b])=>row(a,money(b))).join(''))+link('Ver caja','caja','alt')},
 ajustes(){ACT.exp=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(D)],{type:'application/json'}));a.download=`cartera-${hoy()}.json`;a.click()};
- return form(inp('Nombre del negocio','negocio',D.cfg.negocio),o=>{D.cfg=o;save();go('inicio')})+btn('Descargar respaldo','exp')+'<label>Restaurar respaldo<input type="file" id="imp" accept=".json"></label>'}
+ return form(inp('Nombre del negocio','negocio',D.cfg.negocio),o=>{Object.assign(D.cfg,o);save();go('inicio')})+btn('Descargar respaldo','exp')+'<label>Restaurar respaldo<input type="file" id="imp" accept=".json"></label>'}
 };
 const TIT={inicio:'',clientes:'Clientes',cliente:'Cliente',editcliente:'Datos del cliente',prestamos:'Préstamos',nuevoprestamo:'Nuevo préstamo',editprestamo:'Editar préstamo',prestamo:'Detalle',contrato:'Contrato',pago:'Registrar pago',pagos:'Pagos',gasto:'Gasto',caja:'Caja',reportes:'Reportes',ajustes:'Ajustes'};
 
