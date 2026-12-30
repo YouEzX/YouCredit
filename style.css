@@ -80,3 +80,4 @@ body[data-v=pago] input[name=monto]{font-size:28px;text-align:center;font-weight
 #inst{position:fixed;inset:0;z-index:6;display:flex;align-items:flex-end;justify-content:center;background:#0009;padding:12px 12px calc(12px + env(safe-area-inset-bottom))}#inst>div{width:100%;max-width:460px;background:var(--card);border-radius:22px;padding:20px;text-align:center}#inst img{width:72px;height:72px;border-radius:18px}
 .tabla{overflow-x:auto;padding:8px}table{width:100%;border-collapse:collapse;font-size:12px;text-align:right;overflow-wrap:normal;word-break:keep-all}th,td{padding:7px 4px;border-bottom:1px solid var(--line);white-space:nowrap}th{color:var(--brand)}tr.ok td{color:var(--ok)}
 form:has([name=sis]:not([value=Fijo]):checked) :is(.t-cuota,fieldset:has([name=modo])){display:none}form:has([name=sis]:not([value=Fijo]):checked) .t-tasa{display:block}
+.cuatro{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.cuatro .btn{margin:0}
